@@ -1,0 +1,6 @@
+out/
+music/*.wav
+preview.png
+__pycache__/
+photos/
+faces/
