@@ -58,7 +58,7 @@ class Look:
         return n
 
 
-def draw_char(L: Look, height=900, blink=0.0, look_x=0.0, mouth_open=0.0):
+def draw_char(L: Look, height=900, blink=0.0, look_x=0.0, mouth_open=0.0, leg=0.0, arms=(8, 8)):
     """Персонаж в полный рост, RGBA. Голова крупная (мультяшная пропорция)."""
     child = L.kind in ("kid", "toddler", "baby")
     W_, H_ = int(height * 0.62) * SS, height * SS
@@ -77,11 +77,17 @@ def draw_char(L: Look, height=900, blink=0.0, look_x=0.0, mouth_open=0.0):
     c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8 * s)))
     # ноги и обувь
     lw = 62 * s
+    hip_y = body_top + body_h - 40 * s
+    foot_y = H_ - 40 * s
     for sg in (-1, 1):
         x = cx + sg * 52 * s
+        a = math.radians(26 * leg * sg)
+        fx, fy = x + math.sin(a) * (foot_y - hip_y), hip_y + math.cos(a) * (foot_y - hip_y)
         leg_col = L.bottom if not L.dress else L.skin
-        layer(c, sz, lambda d, x=x: d.rounded_rectangle((x - lw / 2, body_top + body_h - 40 * s, x + lw / 2, H_ - 30 * s), radius=int(lw / 2), fill=255), leg_col, dark=.45)
-        layer(c, sz, lambda d, x=x: d.ellipse((x - 48 * s + sg * 10 * s, H_ - 62 * s, x + 48 * s + sg * 10 * s, H_ - 18 * s), fill=255), (55, 45, 42), spec=.25)
+        layer(c, sz, lambda d, x=x, fx=fx, fy=fy: (d.line((x, hip_y, fx, fy), fill=255, width=int(lw)),
+                                                     d.ellipse((x - lw / 2, hip_y - lw / 2, x + lw / 2, hip_y + lw / 2), fill=255),
+                                                     d.ellipse((fx - lw / 2, fy - lw / 2, fx + lw / 2, fy + lw / 2), fill=255)), leg_col, dark=.45)
+        layer(c, sz, lambda d, fx=fx, fy=fy: d.ellipse((fx - 48 * s + sg * 10 * s, fy - 22 * s, fx + 48 * s + sg * 10 * s, fy + 22 * s), fill=255), (55, 45, 42), spec=.25)
     # туловище
     bw = (215 if L.kind in ("adult", "woman") else 190) * s
     if L.dress:
@@ -115,12 +121,14 @@ def draw_char(L: Look, height=900, blink=0.0, look_x=0.0, mouth_open=0.0):
                                if not L.dress else d.polygon([(cx - bw * .5, body_top - 20 * s), (cx + bw * .5, body_top - 20 * s), (cx + bw * .75, body_top + body_h + 60 * s), (cx - bw * .75, body_top + body_h + 60 * s)], fill=255)))
     tor.putalpha(Image.fromarray(np.minimum(np.asarray(tor.getchannel("A")), np.asarray(tm))))
     c.alpha_composite(tor)
-    # руки
-    for sg in (-1, 1):
+    # руки: угол от вертикали наружу (0 — вниз, 90 — в сторону, 160 — вверх)
+    alen = body_h - 30 * s
+    for sg, ang in ((-1, arms[0]), (1, arms[1])):
         x0, y0 = cx + sg * bw * .5, body_top + 30 * s
-        x1, y1 = x0 + sg * 30 * s, body_top + body_h - 10 * s
+        a = math.radians(ang)
+        x1, y1 = x0 + sg * math.sin(a) * alen, y0 + math.cos(a) * alen
         layer(c, sz, lambda d, a=(x0, y0, x1, y1): (d.line(a, fill=255, width=int(56 * s)), d.ellipse((a[0] - 28 * s, a[1] - 28 * s, a[0] + 28 * s, a[1] + 28 * s), fill=255)), L.top, dark=.4)
-        layer(c, sz, lambda d, x1=x1, y1=y1: d.ellipse((x1 - 30 * s, y1 - 22 * s, x1 + 30 * s, y1 + 34 * s), fill=255), L.skin, dark=.35)
+        layer(c, sz, lambda d, x1=x1, y1=y1: d.ellipse((x1 - 30 * s, y1 - 28 * s, x1 + 30 * s, y1 + 28 * s), fill=255), L.skin, dark=.35)
     # шея
     layer(c, sz, lambda d: d.rectangle((cx - 34 * s, head_cy + head_r * .6, cx + 34 * s, body_top + 12 * s), fill=255), tuple(int(v * .85) for v in L.skin), dark=.2)
     if L.bow:

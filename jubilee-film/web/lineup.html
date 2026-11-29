@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css">
+<style>body{margin:0;width:1920px;height:1080px;background:radial-gradient(circle at 50% 40%,#fbf1dc,#e9d3ad);font-family:Nunito}svg{display:block}</style>
+<script src="char.js"></script></head><body><svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<script>
+const rows=[
+ [['sayara_kid','Саяра'],['muhammet_kid','Муххаммет'],['ahmet_kid','Ахмет'],['lili','Лили'],['arslan','Арслан'],['abubakr','Абубакр']],
+ [['batya','Папа Аттамурат'],['mama','Мама Нигара'],['sayara','Саяра'],['muhammet','Муххаммет'],['ahmet','Ахмет'],['dyadya','Дядя']]];
+let h='';
+rows[0].forEach(([k,n],i)=>{const x=170+i*300,y=440;h+=`<g transform="translate(${x},${y}) scale(.72)">${character(k,{t:i, look:i%2?.3:-.3})}</g><text x="${x}" y="${y+40}" text-anchor="middle" font-size="30" font-weight="800" fill="#7a3324">${n}</text>`});
+rows[1].forEach(([k,n],i)=>{const x=170+i*310,y=1010;h+=`<g transform="translate(${x},${y}) scale(.72)">${character(k,{t:i,smile:.6})}</g><text x="${x}" y="${y+45}" text-anchor="middle" font-size="30" font-weight="800" fill="#7a3324">${n}</text>`});
+document.getElementById('s').innerHTML=h;
+</script></body></html>
