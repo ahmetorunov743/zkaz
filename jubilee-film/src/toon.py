@@ -47,7 +47,15 @@ class Look:
         self.top = (200, 40, 40); self.top2 = (255, 255, 255); self.pattern = None
         self.bottom = (60, 60, 80); self.kind = "adult"; self.earrings = False
         self.smile = 0.4; self.bow = None; self.eye_open = 1.0; self.lashes = False
+        self.dress = None
         self.__dict__.update(kw)
+        if self.dress is None:
+            self.dress = self.kind == "woman"
+
+    def but(self, **kw):
+        n = Look(**self.__dict__)
+        n.__dict__.update(kw)
+        return n
 
 
 def draw_char(L: Look, height=900, blink=0.0, look_x=0.0, mouth_open=0.0):
@@ -71,12 +79,12 @@ def draw_char(L: Look, height=900, blink=0.0, look_x=0.0, mouth_open=0.0):
     lw = 62 * s
     for sg in (-1, 1):
         x = cx + sg * 52 * s
-        leg_col = L.bottom if L.kind != "woman" else L.skin
+        leg_col = L.bottom if not L.dress else L.skin
         layer(c, sz, lambda d, x=x: d.rounded_rectangle((x - lw / 2, body_top + body_h - 40 * s, x + lw / 2, H_ - 30 * s), radius=int(lw / 2), fill=255), leg_col, dark=.45)
         layer(c, sz, lambda d, x=x: d.ellipse((x - 48 * s + sg * 10 * s, H_ - 62 * s, x + 48 * s + sg * 10 * s, H_ - 18 * s), fill=255), (55, 45, 42), spec=.25)
     # туловище
     bw = (215 if L.kind in ("adult", "woman") else 190) * s
-    if L.kind == "woman":
+    if L.dress:
         layer(c, sz, lambda d: d.polygon([(cx - bw * .45, body_top), (cx + bw * .45, body_top), (cx + bw * .75, body_top + body_h + 60 * s), (cx - bw * .75, body_top + body_h + 60 * s)], fill=255), L.top, dark=.5)
         layer(c, sz, lambda d: d.ellipse((cx - bw * .5, body_top - 20 * s, cx + bw * .5, body_top + 120 * s), fill=255), L.top, dark=.4)
     else:
@@ -104,7 +112,7 @@ def draw_char(L: Look, height=900, blink=0.0, look_x=0.0, mouth_open=0.0):
         for y in range(int(body_top + 30 * s), int(body_top + body_h), int(40 * s)):
             td.line((cx - bw / 2 + 10 * s, y, cx + bw / 2 - 10 * s, y), fill=(255, 255, 255, 60), width=int(4 * s))
     tm = _mask(sz, lambda d: (d.rounded_rectangle((cx - bw / 2, body_top - 10 * s, cx + bw / 2, body_top + body_h), radius=int(80 * s), fill=255)
-                               if L.kind != "woman" else d.polygon([(cx - bw * .5, body_top - 20 * s), (cx + bw * .5, body_top - 20 * s), (cx + bw * .75, body_top + body_h + 60 * s), (cx - bw * .75, body_top + body_h + 60 * s)], fill=255)))
+                               if not L.dress else d.polygon([(cx - bw * .5, body_top - 20 * s), (cx + bw * .5, body_top - 20 * s), (cx + bw * .75, body_top + body_h + 60 * s), (cx - bw * .75, body_top + body_h + 60 * s)], fill=255)))
     tor.putalpha(Image.fromarray(np.minimum(np.asarray(tor.getchannel("A")), np.asarray(tm))))
     c.alpha_composite(tor)
     # руки
@@ -124,8 +132,10 @@ def draw_char(L: Look, height=900, blink=0.0, look_x=0.0, mouth_open=0.0):
         d.ellipse((cx - hw, head_cy - hh, cx + hw, head_cy + hh * .7), fill=255)
         d.ellipse((cx - hw * L.jaw, head_cy - hh * .3, cx + hw * L.jaw, head_cy + hh), fill=255)
     # волосы сзади
-    if L.hair_style in ("long_tail", "bun", "toddler_tail"):
-        layer(c, sz, lambda d: d.rounded_rectangle((cx - hw * 1.1, head_cy - hh * 1.05, cx + hw * 1.1, head_cy + hh * (1.35 if L.hair_style == "long_tail" else .5)), radius=int(hw), fill=255), L.hair, dark=.5, spec=.15)
+    if L.hair_style == "long_tail":  # хвост сзади, свисает за плечо
+        layer(c, sz, lambda d: d.ellipse((cx + hw * .45, head_cy - hh * .9, cx + hw * 1.25, head_cy + hh * 1.1), fill=255), L.hair, dark=.5, spec=.2)
+    elif L.hair_style == "bun":  # пучок на затылке
+        layer(c, sz, lambda d: d.ellipse((cx + hw * .5, head_cy - hh * 1.05, cx + hw * 1.15, head_cy - hh * .35), fill=255), L.hair, dark=.45, spec=.2)
     # уши
     for sg in (-1, 1):
         layer(c, sz, lambda d, sg=sg: d.ellipse((cx + sg * hw * .95 - 28 * s, head_cy - 10 * s, cx + sg * hw * .95 + 28 * s, head_cy + 62 * s), fill=255), L.skin, dark=.4)
@@ -196,7 +206,7 @@ def draw_char(L: Look, height=900, blink=0.0, look_x=0.0, mouth_open=0.0):
 
 
 # --- семья ---
-BATYA = Look(skin=(205, 155, 120), hair=(40, 36, 34), grey=0.25, face_w=1.06, face_h=1.0, jaw=.95, mustache=True,
+BATYA = Look(skin=(205, 155, 120), hair=(40, 36, 34), grey=0.25, face_w=1.06, face_h=1.0, jaw=.95, 
              hair_style="short", brows=1.3, top=(205, 38, 36), top2=(255, 255, 255), pattern="track_red", bottom=(185, 35, 35), smile=.25)
 MAMA = Look(skin=(240, 205, 182), hair=(120, 70, 45), face_w=1.06, face_h=1.0, jaw=.97, hair_style="bun", cheeks=.5,
             top=(52, 58, 80), pattern="swirl", kind="woman", smile=.5)
@@ -213,5 +223,18 @@ ARSLAN = Look(skin=(240, 210, 190), hair=(150, 105, 70), face_w=1.05, jaw=.95, h
 ABUBAKR = Look(skin=(245, 212, 192), hair=(185, 140, 95), eye=(90, 110, 125), face_w=1.12, jaw=1.0, hair_style="baby_soft", kind="baby",
                top=(250, 250, 250), bottom=(250, 250, 250), smile=.05, cheeks=.7)
 
+# дети: сначала все маленькие
+SESTRA_KID = SESTRA.but(kind="kid", top=(225, 110, 140), pattern=None, bottom=(225, 110, 140), dress=True, earrings=False, cheeks=.5)
+BRAT_KID = BRAT.but(kind="kid", top=(60, 110, 170), pattern="sweater", bottom=(40, 45, 70), cheeks=.3)
+AHMET_KID = AHMET
+# взрослый Ахмет
+AHMET_ADULT = AHMET.but(kind="adult", hair_style="swept", top=(70, 140, 200), pattern=None, bottom=(45, 55, 85), eye_open=.85, smile=.35)
+
+NAMES = {"batya": "Папа Аттамурат", "mama": "Мама Нигара", "sestra": "Саяра", "brat": "Муххаммет", "ahmet": "Ахмет",
+         "lili": "Лили", "arslan": "Арслан", "abubakr": "Абубакр"}
+
+KIDS = [(NAMES["sestra"], SESTRA_KID), (NAMES["brat"], BRAT_KID), (NAMES["ahmet"], AHMET_KID)]
+GROWN = [(NAMES["batya"], BATYA), (NAMES["mama"], MAMA), (NAMES["sestra"], SESTRA), (NAMES["brat"], BRAT), (NAMES["ahmet"], AHMET_ADULT)]
+GRANDKIDS = [(NAMES["lili"], LILI), (NAMES["arslan"], ARSLAN), (NAMES["abubakr"], ABUBAKR)]
 FAMILY = [("Батя", BATYA), ("Мама", MAMA), ("Сестра", SESTRA), ("Брат", BRAT), ("Ахмет", AHMET),
           ("Лили", LILI), ("Арслан", ARSLAN), ("Абубакр", ABUBAKR)]
