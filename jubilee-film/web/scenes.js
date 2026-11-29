@@ -76,7 +76,7 @@ SCENES.scene02 = {
              [150, 177, '1993. Начало нашей семьи', 'big']],
   shots: [
     card(0, 5, '1993', 'Глава 2. Свадьба'),
-    { t0: 5, t1: 40, bg: 'toy', trans: 'flip', cam: [[5, [1.7, 960, 760]], [38, [1.0, 960, 540]]],
+    { t0: 5, t1: 40, bg: 'toy', trans: 'flip', cam: [[5, [1.45, 960, 600]], [38, [1.0, 960, 540]]],
       actors: [A('batya', 'batya_groom', 860, { smile: .85, tag: [9, 14], look_: .6, pose: 'handR' }), A('mama', 'mama_bride', 1060, { smile: .85, tag: [9, 14], look_: -.6, pose: 'handL' })],
       sparkle: [700, 300, 520, 400, 16] },
     { t0: 40, t1: 72, bg: 'toy', cam: camZoom(40, 72, 1.15, 1.05, 960, 600),
@@ -219,7 +219,7 @@ SCENES.scene07 = {
              [140, 156, '22.07.2022 — свадьба Муххаммета'], [184, 200, '15.05.2025 — родился Абубакр'], [226, 237, 'Наши внуки', 'big']],
   shots: [
     card(0, 5, '2017', 'Глава 7. Свадьбы и внуки'),
-    { t0: 5, t1: 50, bg: 'toy', trans: 'flip', cam: camZoom(5, 50, 1.4, 1.0, 960, 640, 960, 540),
+    { t0: 5, t1: 50, bg: 'toy', trans: 'flip', cam: camZoom(5, 50, 1.3, 1.0, 960, 600, 960, 540),
       actors: [A('zyat', 'zyat', 860, { smile: .9, pose: [[0, 'handR'], [28, 'dance']], tag: [12, 17] }), A('sayara', 'sayara_bride', 1060, { smile: .95, pose: [[0, 'handL'], [28, 'dance']] }),
                A('batya', 'batya', 360, { smile: .9, pose: 'clap', s: .9 }), A('mama', 'mama', 560, { smile: .95, pose: 'clap', s: .9 }),
                A('muhammet', 'muhammet', 1380, { smile: .9, pose: 'clap', s: .9 }), A('ahmet', 'ahmet_kid', 1580, { smile: .9, pose: 'dance', s: .9 })],
@@ -231,8 +231,8 @@ SCENES.scene07 = {
     { t0: 100, t1: 135, bg: 'home', cam: camZoom(100, 135, 1.0, 1.1, 960, 600),
       actors: [A('sayara', 'sayara', 820, { prop: 'baby', pose: 'hold', smile: .95, tag: [108, 113], tagText: 'Арслан' }), A('lili', 'lili', 560, { smile: 1, jump: [116, 124], tag: [118, 123] }),
                A('mama', 'mama', 1100, { smile: .9, look_: -.6 }), A('batya', 'batya', 1340, { smile: .9, look_: -.6 })] },
-    { t0: 135, t1: 180, bg: 'toy:', cam: camZoom(135, 180, 1.4, 1.0, 960, 640, 960, 540),
-      actors: [A('muhammet', 'muhammet_groom', 860, { smile: .95, pose: [[0, 'handR'], [160, 'dance']] }), A('gelin', 'gelin', 1060, { smile: .95, pose: [[0, 'handL'], [160, 'dance']], tag: [146, 151] }),
+    { t0: 135, t1: 180, bg: 'toy:', cam: camZoom(135, 180, 1.3, 1.0, 960, 600, 960, 540),
+      actors: [A('muhammet', 'muhammet_groom', 860, { smile: .95, pose: [[0, 'handR'], [160, 'dance']] }), A('gelin', 'gelin', 1060, { smile: .95, pose: [[0, 'handL'], [160, 'dance']], tag: [157, 162] }),
                A('batya', 'batya', 360, { smile: .9, pose: 'clap', s: .9 }), A('mama', 'mama', 560, { smile: .95, pose: 'clap', s: .9 }),
                A('ahmet', 'ahmet_teen', 1380, { smile: .9, pose: 'dance', s: .9 }), A('sayara', 'sayara', 1580, { smile: .9, pose: 'clap', s: .9 })],
       confetti: [[158, 176]] },
@@ -249,7 +249,7 @@ SCENES.scene07 = {
 // ================= 8. Дубай =================
 function wallPhotos() {
   const items = [['sayara', 560], ['muhammet', 960], ['ahmet', 1360]];
-  return items.map(([k, x]) => `<g transform="translate(${x},330)"><rect x="-150" y="-170" width="300" height="300" rx="10" fill="#7a4a2a"/><rect x="-130" y="-150" width="260" height="260" fill="#f6e7c8"/>
+  return items.map(([k, x]) => `<g transform="translate(${x},215) scale(.75)"><rect x="-150" y="-170" width="300" height="300" rx="10" fill="#7a4a2a"/><rect x="-130" y="-150" width="260" height="260" fill="#f6e7c8"/>
     <clipPath id="ph${k}"><rect x="-130" y="-150" width="260" height="260"/></clipPath><g clip-path="url(#ph${k})"><g transform="translate(0,420) scale(.62)">${character(k, { t: 0, smile: .7 })}</g></g></g>`).join('');
 }
 SCENES.scene08 = {
@@ -266,7 +266,7 @@ SCENES.scene08 = {
                A('ahmet', 'ahmet', [[45, 1000], [68, 1000], [82, 2200]], { prop: 'suitcase', smile: .6, pose: [[0, 'idle'], [60, 'hug'], [66, 'wave'], [68, 'idle']] })],
       lines: [[54, 59, 'batya', 'Ну что, сынок… удачи тебе.'], [61, 66, 'ahmet', 'Спасибо, пап. Я скоро приеду!']] },
     { t0: 85, t1: 118.4, bg: 'emptyRoom', cam: camZoom(85, 118, 1.0, 1.1, 960, 520), extra: () => wallPhotos(),
-      actors: [A('batya', 'batya', 840, { smile: .5, look_: .1, s: .95 }), A('mama', 'mama', 1080, { smile: .45, look_: -.1, s: .95, pose: 'handL' })] },
+      actors: [A('batya', 'batya', 860, { smile: .5, look_: .1, s: .8, y: 1010 }), A('mama', 'mama', 1060, { smile: .45, look_: -.1, s: .8, y: 1010, pose: 'handL' })] },
     endCard(120),
   ],
 };

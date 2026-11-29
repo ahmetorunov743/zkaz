@@ -22,20 +22,20 @@ function armsFor(name, t, seed = 0) {
     case 'wave': return [[12, -8], [150 + w * 14, 25 + w * 15]];
     case 'wave2': return [[150 - w * 14, 25 - w * 15], [150 + w * 14, 25 + w * 15]];
     case 'shy': return [[12, -8], [155, 115]];
-    case 'hold': return [[35, 85], [35, 85]];
-    case 'hug': return [[70, 60], [70, 60]];
+    case 'hold': return [[28, -105], [28, -105]];
+    case 'hug': return [[40, -95], [40, -95]];
     case 'up': return [[155 + w * 6, 10], [155 - w * 6, 10]];
     case 'point': return [[12, -8], [80, 5]];
     case 'pointL': return [[80, 5], [12, -8]];
-    case 'clap': { const c = Math.abs(Math.sin(t * 9 + seed)); return [[40, 70 + c * 25], [40, 70 + c * 25]]; }
+    case 'clap': { const c = Math.abs(Math.sin(t * 9 + seed)); return [[30, -(85 + c * 30)], [30, -(85 + c * 30)]]; }
     case 'dance': return [[130 + w * 25, 40 + w * 20], [130 - w * 25, 40 - w * 20]];
     case 'thumb': return [[12, -8], [60, 100]];
-    case 'hips': return [[40, -95], [40, -95]];
-    case 'work': { const c = Math.sin(t * 6 + seed); return [[40 + c * 8, 75], [45 - c * 10, 70]]; }
+    case 'hips': return [[40, 95], [40, 95]];
+    case 'work': { const c = Math.sin(t * 6 + seed); return [[30 + c * 8, -85], [35 - c * 10, -80]]; }
     case 'reach': return [[95, 0], [95, 0]];
     case 'handR': return [[10, -8], [32, -20]];
     case 'handL': return [[32, -20], [10, -8]];
-    case 'holdR': return [[12, -8], [40, 85]];
+    case 'holdR': return [[12, -8], [30, -95]];
     default: return [[10, -8], [10, -8]];
   }
 }
@@ -57,6 +57,8 @@ const PROPS = {
   book: () => `<g transform="translate(0,-320)"><rect x="-50" y="-36" width="100" height="70" rx="6" fill="#c8574b"/><rect x="-44" y="-30" width="88" height="58" rx="4" fill="#fff8e6"/><path d="M0,-30 V28" stroke="#c8574b" stroke-width="4"/></g>`,
   bag: () => `<g transform="translate(-70,-260)"><rect x="-40" y="-50" width="80" height="100" rx="18" fill="#e85a4f"/><rect x="-28" y="-20" width="56" height="30" rx="8" fill="#f28a7f"/></g>`,
 };
+
+function propDY(look) { const L = typeof look === 'string' ? LOOKS[look] : look; const B = BODY[L.kind]; return 320 - (B.leg + B.torso * .35); }
 
 function hearts(t, t0, x, y, n = 6) {
   let s = '';
@@ -117,7 +119,7 @@ function actorSVG(a, t, shot) {
   const prop = a.prop ? (typeof a.prop === 'string' ? a.prop : (() => { let p = null; for (const [pt, pn] of a.prop) if (t >= pt) p = pn; return p; })()) : null;
   const flip = a.flip ? -1 : 1;
   const rot = a.rot ? kf(a.rot, t) : 0;
-  let g = `<g transform="translate(${x},${y - hop}) rotate(${rot}) scale(${s * flip},${s})" opacity="${a.alpha != null ? kf(a.alpha, t) : 1}">${character(look, pose)}${prop && PROPS[prop] ? PROPS[prop](look) : ''}</g>`;
+  let g = `<g transform="translate(${x},${y - hop}) rotate(${rot}) scale(${s * flip},${s})" opacity="${a.alpha != null ? kf(a.alpha, t) : 1}">${character(look, pose)}${prop && PROPS[prop] ? `<g transform="translate(0,${propDY(look)})">${PROPS[prop](look)}</g>` : ''}</g>`;
   return g;
 }
 
@@ -144,7 +146,8 @@ function drawShot(layer, shot, t) {
   layer.querySelector('.world').style.display = 'block'; layer.querySelector('.card').style.display = 'none';
   setBG(layer, shot.bg);
   const cam = shot.cam ? kf(shot.cam, t) : [1, 960, 540];
-  const [z, cx, cy] = cam;
+  let [z, cx, cy] = cam; z = Math.max(1, z);
+  cx = clamp(cx, 960 / z, 1920 - 960 / z); cy = clamp(cy, 540 / z, 1080 - 540 / z);
   layer.querySelector('.world').style.transform = `translate(${960 - cx * z}px,${540 - cy * z}px) scale(${z})`;
   if (shot.par) { const p = layer.querySelector('[id^=par]'); if (p) p.setAttribute('transform', `translate(${-((t * shot.par) % 1600)},0)`); }
   let svg = '';
@@ -180,7 +183,7 @@ function overlay(scene, t) {
     const o = fadeIn(t, t0, t1, .3); if (o <= 0) continue;
     const a = (shot.actors || []).find(a => a.id === who);
     const lv = a ? (typeof a.look === 'function' ? a.look(t) : a.look) : null; const lk = lv ? (typeof lv === 'string' ? LOOKS[lv] : lv) : null;
-    const nm = a ? (a.tagText || lk.name) : who;
+    const nm = a ? (a.speaker || lk.name) : who;
     sub = `<div class="sub" style="opacity:${o}"><span class="who">${nm}</span>${text}</div>`;
   }
   document.getElementById('sub').innerHTML = sub;

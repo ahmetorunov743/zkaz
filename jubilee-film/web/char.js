@@ -190,8 +190,7 @@ function head(L, B, id, P) {
   }
   // волосы спереди
   s += hairFront(L, W, H, id);
-  if (L.veil) s += `<path d="M${-W * .62},${-H * .25} Q0,${-H * .78} ${W * .62},${-H * .25} L${W * .7},${H * .9} Q0,${H * 1.0} ${-W * .7},${H * .9}Z" fill="#fff" fill-opacity=".28"/>
-    <path d="M${-W * .48},${-H * .36} Q0,${-H * .62} ${W * .48},${-H * .36}" fill="none" stroke="#e8c062" stroke-width="9"/>`;
+  if (L.veil) s += `<path d="M${-W * .48},${-H * .36} Q0,${-H * .62} ${W * .48},${-H * .36}" fill="none" stroke="#e8c062" stroke-width="9"/>`;
   return s;
 }
 
